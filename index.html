@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Surat Otomatis | Buat Surat Resmi & PDF</title>
+
+  <!-- SEO Meta -->
+  <meta name="description" content="Buat surat resmi otomatis (izin, sakit, pengunduran diri, permohonan) dan unduh PDF. Gratis, cepat, tanpa login.">
+  <meta name="keywords" content="surat otomatis, buat surat online, surat izin, surat sakit, surat pengunduran diri, unduh pdf">
+  <meta name="author" content="wongreang">
+  <meta name="robots" content="index, follow">
+
+  <!-- Google Search Console (ganti KODE_VERIFIKASI dengan kode asli) -->
+  <meta name="google-site-verification" content="KODE_VERIFIKASI" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF (untuk generate PDF) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6 flex flex-col items-center">
+
+  <div class="w-full max-w-3xl">
+    <h1 class="text-3xl font-bold text-center mb-4">Surat Otomatis — Buat & Unduh PDF</h1>
+    <p class="text-center text-gray-600 mb-6">Pilih template surat, isi data, lalu klik <strong>Generate PDF</strong>.</p>
+
+    <!-- IKLAN ATAS -->
+    <div class="mb-4 flex justify-center">
+      <script type="text/javascript">
+        atOptions = {
+          'key' : '0befeccefce005e8378e259f13b06ff7',
+          'format' : 'iframe',
+          'height' : 90,
+          'width' : 728,
+          'params' : {}
+        };
+      </script>
+      <script type="text/javascript" src="//www.highperformanceformat.com/0befeccefce005e8378e259f13b06ff7/invoke.js"></script>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-6">
+      <label class="block mb-2 font-semibold">Pilih Jenis Surat</label>
+      <select id="template" class="w-full border p-2 rounded mb-4">
+        <option value="izin">Surat Izin Tidak Masuk / Tidak Hadir</option>
+        <option value="sakit">Surat Sakit / Keterangan Dokter</option>
+        <option value="resign">Surat Pengunduran Diri</option>
+        <option value="permohonan">Surat Permohonan</option>
+        <option value="keterangan">Surat Keterangan / Referensi</option>
+      </select>
+
+      <div id="formArea" class="space-y-3">
+        <!-- form fields akan disusun via JS berdasarkan template -->
+      </div>
+
+      <div class="mt-4 flex gap-3">
+        <button id="generateBtn" class="bg-green-600 text-white px-4 py-2 rounded shadow">Generate PDF</button>
+        <button id="previewBtn" class="bg-blue-500 text-white px-4 py-2 rounded shadow">Preview</button>
+        <button id="resetBtn" class="bg-gray-300 text-black px-3 py-2 rounded">Reset</button>
+      </div>
+    </div>
+
+    <div class="mt-6 text-sm text-gray-600">
+      <p><strong>Catatan:</strong> Hasil PDF di-generate di browser — tidak ada data yang dikirim ke server.</p>
+    </div>
+  </div>
+
+  <!-- IKLAN SIDEBAR / BAWAH -->
+  <div class="fixed right-3 bottom-24">
+    <script type="text/javascript">
+      atOptions = {
+        'key' : 'd53c0a10bb4175ac9b253158374772e4',
+        'format' : 'iframe',
+        'height' : 600,
+        'width' : 160,
+        'params' : {}
+      };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/d53c0a10bb4175ac9b253158374772e4/invoke.js"></script>
+  </div>
+
+<script>
+(function(){
+  const templates = {
+    izin: {
+      title: "Surat Izin Tidak Hadir",
+      fields: [
+        { id: "tgl", label: "Tanggal (DD/MM/YYYY)", type: "text", placeholder: "05/09/2025" },
+        { id: "nama", label: "Nama Lengkap", type: "text", placeholder: "Nama Anda" },
+        { id: "jabatan", label: "Jabatan / Kelas", type: "text", placeholder: "Staf / Siswa Kelas X" },
+        { id: "kepada", label: "Kepada (instansi / penerima)", type: "text", placeholder: "Kepala Sekolah / HRD" },
+        { id: "alasan", label: "Alasan Izin", type: "textarea", placeholder: "Sakit / Urusan keluarga / dll" },
+        { id: "lama", label: "Lama Izin (hari)", type: "text", placeholder: "1 hari" },
+        { id: "tandatangan", label: "Nama Penandatangan", type: "text", placeholder: "Nama Anda" }
+      ],
+      build: function(d){
+        return `Tanggal: ${d.tgl}\n\nKepada Yth:\n${d.kepada}\n\nDengan hormat,\n\nSaya yang bertanda tangan di bawah ini:\nNama: ${d.nama}\nJabatan/Kelas: ${d.jabatan}\n\nDengan ini memberitahukan bahwa saya tidak dapat hadir pada tanggal tersebut karena ${d.alasan} selama ${d.lama}.\n\nDemikian surat izin ini saya buat. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.\n\nHormat saya,\n\n${d.tandatangan}`;
+      }
+    },
+    sakit: {
+      title: "Surat Keterangan Sakit",
+      fields: [
+        { id: "tgl", label: "Tanggal Pemeriksaan (DD/MM/YYYY)", type: "text", placeholder: "05/09/2025" },
+        { id: "nama", label: "Nama Pasien", type: "text", placeholder: "Nama Pasien" },
+        { id: "dokter", label: "Nama Dokter / Klinik", type: "text", placeholder: "RS / Dokter" },
+        { id: "diagnosa", label: "Diagnosa / Keterangan", type: "textarea", placeholder: "Sakit demam, flu, dsb" },
+        { id: "lama", label: "Saran Istirahat (hari)", type: "text", placeholder: "3 hari" },
+        { id: "tandatangan", label: "Nama Dokter / Penandatangan", type: "text", placeholder: "dr. Contoh" }
+      ],
+      build: function(d){
+        return `SURAT KETERANGAN SAKIT\n\nTanggal: ${d.tgl}\n\nNama: ${d.nama}\nDiagnosa: ${d.diagnosa}\nSaran istirahat: ${d.lama}\n\nDiberikan oleh: ${d.dokter}\n\n( ${d.tandatangan} )`;
+      }
+    },
+    resign: {
+      title: "Surat Pengunduran Diri",
+      fields: [
+        { id: "tgl", label: "Tanggal Pengunduran (DD/MM/YYYY)", type: "text", placeholder: "05/09/2025" },
+        { id: "nama", label: "Nama Karyawan", type: "text", placeholder: "Nama Anda" },
+        { id: "jabatan", label: "Jabatan", type: "text", placeholder: "Staff / Posisi" },
+        { id: "perusahaan", label: "Nama Perusahaan", type: "text", placeholder: "Nama Perusahaan" },
+        { id: "alasan", label: "Alasan Pengunduran", type: "textarea", placeholder: "Alasan singkat" },
+        { id: "tandatangan", label: "Nama Penandatangan", type: "text", placeholder: "Nama Anda" }
+      ],
+      build: function(d){
+        return `Tanggal: ${d.tgl}\n\nKepada Yth,\nHRD ${d.perusahaan}\n\nDengan hormat,\nSaya yang bertanda tangan di bawah ini:\nNama: ${d.nama}\nJabatan: ${d.jabatan}\n\nDengan ini mengajukan pengunduran diri dari ${d.perusahaan} karena ${d.alasan}.\n\nSaya mengucapkan terima kasih atas kesempatan yang diberikan.\n\nHormat saya,\n\n${d.tandatangan}`;
+      }
+    },
+    permohonan: {
+      title: "Surat Permohonan",
+      fields: [
+        { id: "tgl", label: "Tanggal (DD/MM/YYYY)", type: "text", placeholder: "05/09/2025" },
+        { id: "nama", label: "Nama Pemohon", type: "text", placeholder: "Nama Anda" },
+        { id: "kepada", label: "Kepada (instansi)", type: "text", placeholder: "Kepala Dinas / Penerima" },
+        { id: "isi", label: "Isi Permohonan", type: "textarea", placeholder: "Jelaskan permohonan Anda" },
+        { id: "tandatangan", label: "Nama Penandatangan", type: "text", placeholder: "Nama Anda" }
+      ],
+      build: function(d){
+        return `Tanggal: ${d.tgl}\n\nKepada Yth:\n${d.kepada}\n\nDengan hormat,\nSaya, ${d.nama}, mengajukan permohonan sebagai berikut:\n\n${d.isi}\n\nDemikian permohonan ini saya buat. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.\n\nHormat saya,\n\n${d.tandatangan}`;
+      }
+    },
+    keterangan: {
+      title: "Surat Keterangan / Referensi",
+      fields: [
+        { id: "tgl", label: "Tanggal (DD/MM/YYYY)", type: "text", placeholder: "05/09/2025" },
+        { id: "nama", label: "Nama yang Diberi Keterangan", type: "text", placeholder: "Nama" },
+        { id: "hubungan", label: "Hubungan / Peran", type: "text", placeholder: "Contoh: Mantan Karyawan" },
+        { id: "isi", label: "Isi Keterangan", type: "textarea", placeholder: "Keterangan singkat tentang orang tersebut" },
+        { id: "tandatangan", label: "Nama Penandatangan", type: "text", placeholder: "Nama" }
+      ],
+      build: function(d){
+        return `Tanggal: ${d.tgl}\n\nSurat Keterangan\n\nYang bertanda tangan menerangkan bahwa:\nNama: ${d.nama}\nHubungan/Peran: ${d.hubungan}\n\nKeterangan:\n${d.isi}\n\nDemikian surat keterangan ini dibuat untuk digunakan sebagaimana mestinya.\n\n${d.tandatangan}`;
+      }
+    }
+  };
+
+  const templateSelect = document.getElementById('template');
+  const formArea = document.getElementById('formArea');
+  const generateBtn = document.getElementById('generateBtn');
+  const previewBtn = document.getElementById('previewBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function renderForm(key){
+    formArea.innerHTML = '';
+    const t = templates[key];
+    t.fields.forEach(f=>{
+      const div = document.createElement('div');
+      const label = document.createElement('label');
+      label.className = 'block text-sm font-medium mb-1';
+      label.textContent = f.label;
+      div.appendChild(label);
+
+      let input;
+      if(f.type === 'textarea'){
+        input = document.createElement('textarea');
+        input.rows = 3;
+      } else {
+        input = document.createElement('input');
+        input.type = f.type || 'text';
+      }
+      input.id = f.id;
+      input.placeholder = f.placeholder || '';
+      input.className = 'w-full border p-2 rounded mb-2';
+      div.appendChild(input);
+      formArea.appendChild(div);
+    });
+  }
+
+  function collectData(key){
+    const d = {};
+    templates[key].fields.forEach(f=>{
+      const el = document.getElementById(f.id);
+      d[f.id] = el ? el.value.trim() : '';
+    });
+    return d;
+  }
+
+  function downloadPDF(filename, title, bodyText){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({
+      unit: 'pt',
+      format: 'a4'
+    });
+    const margin = 40;
+    const maxLineWidth = 520;
+    doc.setFontSize(12);
+    doc.text(title, margin, 60);
+    // split text into lines
+    const lines = doc.splitTextToSize(bodyText, maxLineWidth);
+    doc.text(lines, margin, 90);
+    doc.save(filename);
+  }
+
+  templateSelect.addEventListener('change', ()=>{
+    renderForm(templateSelect.value);
+  });
+
+  generateBtn.addEventListener('click', ()=>{
+    const key = templateSelect.value;
+    const data = collectData(key);
+    const content = templates[key].build(data);
+    const filename = (key + '_' + (data.nama || 'surat') + '.pdf').replace(/\\s+/g,'_');
+    downloadPDF(filename, templates[key].title, content);
+  });
+
+  previewBtn.addEventListener('click', ()=>{
+    const key = templateSelect.value;
+    const data = collectData(key);
+    const content = templates[key].build(data);
+    alert(content);
+  });
+
+  resetBtn.addEventListener('click', ()=>{
+    renderForm(templateSelect.value);
+  });
+
+  // initial render
+  renderForm(templateSelect.value);
+})();
+</script>
+</body>
+</html>
